@@ -1,0 +1,210 @@
+
+<html lang=>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quick Notes & Expenses Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #4a90e2;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      width: 350px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #357abd;
+    }
+
+    .item {
+      background: #f3f6fa;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      position: relative;
+    }
+
+    .delete {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      color: red;
+      cursor: pointer;
+      font-weight: bold;
+      background: transparent;
+      border: none;
+      font-size: 18px;
+    }
+
+    .total {
+      margin-top: 15px;
+      font-weight: bold;
+      color: green;
+      font-size: 17px;
+    }
+
+    @media(max-width: 768px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📝 Quick Notes & 💰 Expenses Tracker</h1>
+
+  <div class="container">
+    <!-- Notes Card -->
+    <div class="card">
+      <h2>Quick Notes</h2>
+      <textarea id="noteInput" placeholder="Write a note..."></textarea>
+      <button onclick="addNote()">Add Note</button>
+      <div id="notesList"></div>
+    </div>
+
+    <!-- Expenses Card -->
+    <div class="card">
+      <h2>Expense Tracker</h2>
+      <input type="text" id="expenseTitle" placeholder="Expense Title" />
+      <input type="number" id="expenseAmount" placeholder="Amount in ₹" />
+      <button onclick="addExpense()">Add Expense</button>
+      <div id="expensesList"></div>
+      <div class="total">Total: ₹<span id="totalAmount">0.00</span></div>
+    </div>
+  </div>
+
+  <script>
+    // Load saved data
+    window.onload = function () {
+      loadNotes();
+      loadExpenses();
+    };
+
+    // Notes Functions
+    function addNote() {
+      const note = document.getElementById("noteInput").value.trim();
+      if (!note) return;
+      const notes = JSON.parse(localStorage.getItem("notes") || "[]");
+      notes.push(note);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      document.getElementById("noteInput").value = "";
+      loadNotes();
+    }
+
+    function deleteNote(index) {
+      const notes = JSON.parse(localStorage.getItem("notes") || "[]");
+      notes.splice(index, 1);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      loadNotes();
+    }
+
+    function loadNotes() {
+      const notes = JSON.parse(localStorage.getItem("notes") || "[]");
+      const notesList = document.getElementById("notesList");
+      notesList.innerHTML = "";
+      notes.forEach((note, index) => {
+        notesList.innerHTML += `
+          <div class="item">
+            ${note}
+            <button class="delete" onclick="deleteNote(${index})">×</button>
+          </div>
+        `;
+      });
+    }
+
+    // Expenses Functions
+    function addExpense() {
+      const title = document.getElementById("expenseTitle").value.trim();
+      const amount = parseFloat(document.getElementById("expenseAmount").value);
+      if (!title || isNaN(amount)) return;
+
+      const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+      expenses.push({ title, amount });
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+
+      document.getElementById("expenseTitle").value = "";
+      document.getElementById("expenseAmount").value = "";
+      loadExpenses();
+    }
+
+    function deleteExpense(index) {
+      const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+      expenses.splice(index, 1);
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+      loadExpenses();
+    }
+
+    function loadExpenses() {
+      const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+      const expensesList = document.getElementById("expensesList");
+      const totalAmount = document.getElementById("totalAmount");
+      expensesList.innerHTML = "";
+      let total = 0;
+
+      expenses.forEach((exp, index) => {
+        total += exp.amount;
+        expensesList.innerHTML += `
+          <div class="item">
+            ${exp.title}: ₹${exp.amount.toFixed(2)}
+            <button class="delete" onclick="deleteExpense(${index})">×</button>
+          </div>
+        `;
+      });
+
+      totalAmount.innerText = total.toFixed(2);
+    }
+  </script>
+
+</body>
+</html>
